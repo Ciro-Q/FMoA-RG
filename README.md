@@ -33,13 +33,28 @@ Use the paths recorded in the manifest, including any upstream MSRS train/test f
 
 | Scenario | Dataset | Train | Validation | Test |
 | --- | --- | ---: | ---: | ---: |
-| VIF | MSRS | 1,044 | 100 | 300 |
-| MFF | MFI-WHU | 75 | 11 | 34 |
-| MFF | EDMF | 595 | 89 | 266 |
+| VIF | [MSRS](https://github.com/Linfeng-Tang/MSRS) | 1,044 | 100 | 300 |
+| MFF | [MFI-WHU](https://github.com/HaoZhang1018/MFI-WHU) | 75 | 11 | 34 |
+| MFF | [EDMF](https://github.com/stywmy/EDMF) | 595 | 89 | 266 |
 
 The public test split contains 600 image pairs: 300 for VIF and 300 for MFF.
 
 PowerGrid-MEF and its split information are not publicly available due to data privacy requirements.
+
+Download the public images from the dataset links above. Keep the MSRS `train/` and `test/` folders, the MFI-WHU `source_2/` (A), `source_1/` (B) and `full_clear/` folders, and the EDMF `Source_A/` and `Source_B/` folders under their respective dataset roots.
+
+## Source descriptions and keywords
+
+Our annotations for the three public datasets are organized by [train](annotations/train), [validation](annotations/val) and [test](annotations/test). Join each JSONL record to the split manifest by `sample_id`. A and B follow the image paths in the manifest.
+
+| Dataset | Image pairs | Descriptions for both images | Keywords for both images |
+| --- | ---: | ---: | ---: |
+| MSRS | 1,444 | 1,443 | 1,444 |
+| MFI-WHU | 120 | 119 | 119 |
+| EDMF | 950 | 50 | 950 |
+
+- `source_descriptions.jsonl` contains paired English descriptions in `source_a_groundtruth` and `source_b_groundtruth`. The 50 EDMF pairs have model-generated captions (Qwen3.8-Flash). Two [single-source descriptions](annotations/train/partial_descriptions.jsonl) and the [MFI-WHU all-in-focus annotations](annotations/mfi_whu_reference.jsonl) are provided separately.
+- `report_keywords.jsonl` contains `source_a_keywords` and `source_b_keywords`. An empty list marks the missing source A keywords for `mfiwhu_51`. The fusion stage also needs the CLIP feature cache generated below.
 
 ## Prepare source-bound keywords
 
@@ -76,11 +91,15 @@ By default, fine-tuning reads `runs/train/fusion/checkpoint-14-FMoA-RG.pth`. To 
 
 ## Select a policy and generate reports
 
-Use an existing trained STRL checkpoint or train one separately from the training split. The input descriptions are JSONL records keyed by `sample_id`, with a scenario `label` and two description fields, `source_a_groundtruth` and `source_b_groundtruth`. Match the source order in the manifest. Each description must have a matching training keyword record. STRL derives weak labels from the descriptions and learns from the filtered keywords. By default, the selector reserves 10% of the supplied training records for validation and saves the final epoch. Inference requires only the trained selector, filtered keywords and fused images.
+Use an existing STRL checkpoint or train one with the paired descriptions and matching keywords. STRL derives weak labels from the descriptions and learns from the keywords. By default, the selector reserves 10% of the supplied training records for validation and saves the final epoch. Inference requires only the trained selector, keywords and fused images.
+
+The example below uses the 1,117 public training pairs with both descriptions and the 600 public test pairs (VIF and MFF).
 
 ```bash
-python train_strl.py --input-json training_source_descriptions.jsonl --keywords runs/train/keywords/report_keywords.jsonl --policy-path weights/relation_policy_selector.pt
-python generate_reports.py --keywords runs/test/keywords/report_keywords.jsonl --fused-dir runs/test/fused --policy-path weights/relation_policy_selector.pt --output runs/test/reports.jsonl --resume
+python train_strl.py --input-json annotations/train/source_descriptions.jsonl --keywords annotations/train/report_keywords.jsonl --policy-path weights/relation_policy_selector.pt
+python generate_reports.py --keywords annotations/test/report_keywords.jsonl --fused-dir runs/test/fused --policy-path weights/relation_policy_selector.pt --output runs/test/reports.jsonl --resume
 ```
+
+For all three scenarios, supply paired training descriptions for VIF, MFF and MEF, and use the filtered keyword files `runs/train/keywords/report_keywords.jsonl` and `runs/test/keywords/report_keywords.jsonl` from the keyword pipeline.
 
 The report generator expects a fused image at `<fused-dir>/<label>/<sample_id>.png` for every keyword record. Each output line contains a sample ID, scenario, dataset, selected policy, report and request fingerprint. `--resume` skips completed requests with matching inputs. The defaults are temperature 0.2 and at most 220 output tokens.

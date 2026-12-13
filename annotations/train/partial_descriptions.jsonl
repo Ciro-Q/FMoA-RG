@@ -1,0 +1,2 @@
+{"sample_id":"msrs_01233N","dataset":"MSRS","label":"VIF","split":"train","source_a_groundtruth":null,"source_b_groundtruth":"This thermal image captures heat-signatures of pedestrians and cyclists moving in groups along a road at night, framed by large trees."}
+{"sample_id":"mfiwhu_51","dataset":"MFI-WHU","label":"MFF","split":"train","source_a_groundtruth":null,"source_b_groundtruth":"A bronze statue of a figure stands on a pedestal, depicting a person in a gown holding a book and raising a torch, situated near a patch of grass."}
