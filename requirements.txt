@@ -1,0 +1,7 @@
+torch>=2.4,<3
+torchvision>=0.19,<1
+timm==0.9.16
+numpy>=1.24,<2
+Pillow>=9
+PyYAML>=6
+transformers>=4.41,<5

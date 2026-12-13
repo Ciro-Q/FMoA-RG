@@ -1,0 +1,34 @@
+data_root: data
+split_json: data_splits/dataset_splits.json
+keyword_dir: runs/train/keywords
+pretrain_weight_path: weights/mae_visualize_vit_large_ganloss.pth
+device: cuda
+output_dir: runs/train/fusion
+method_name: FMoA-RG
+
+seed: 0
+lr: 1.0e-4
+min_lr: 1.0e-6
+weight_decay: 0.05
+epochs: 15
+warmup_epochs: 2
+batch_size: 1
+num_workers: 4
+
+model_type: mae_vit_large_patch16
+task_num: 3
+upsample: true
+arbitrary_input_size: false
+interval_tau: 4
+tau_shift_value: 2
+shift_window_size: 14
+use_ftem: true
+ftem:
+  clip_model_name: openai/clip-vit-base-patch32
+  use_clip_evidence: false
+  text_dim: 512
+  hidden_dim: 256
+  task_embed_dim: 16
+  source_embed_dim: 16
+  temperature: 10.0
+  lambda_init: 0.1

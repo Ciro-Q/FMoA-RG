@@ -1,0 +1,31 @@
+data_root: data
+split_json: data_splits/dataset_splits.json
+split: test
+keyword_dir: runs/test/keywords
+checkpoint: weights/fmoa_rg.pth
+result_path: runs/test/fused
+device: cuda
+
+model_type: mae_vit_large_patch16
+task_num: 3
+upsample: true
+hasWindows: true
+window_size: 448
+window_overlap: 64
+window_batch_size: 4
+interval_tau: 4
+tau_shift_value: 2
+shift_window_size: 14
+warmup_epochs: 1
+use_ftem: true
+ftem:
+  clip_model_name: openai/clip-vit-base-patch32
+  use_clip_evidence: true
+  clip_use_token_evidence: false
+  text_dim: 512
+  hidden_dim: 256
+  task_embed_dim: 16
+  source_embed_dim: 16
+  temperature: 10.0
+  clip_evidence_weight: 1.0
+  lambda_init: 0.1
